@@ -1,0 +1,13 @@
+# Núcleo
+pyyaml>=6.0
+jinja2>=3.1
+markupsafe>=2.1
+pymupdf>=1.24
+# Importar CVs en PDF/DOCX (`cv import`)
+pdfminer.six>=20231228
+python-docx>=1.1
+# Web y API
+fastapi>=0.110
+uvicorn>=0.29
+# Motor de PDF recomendado (necesita libpango: apt install libpango-1.0-0 libpangoft2-1.0-0)
+weasyprint>=62

@@ -1,0 +1,47 @@
+#!/bin/bash
+# cv-api "<texto de la oferta | ruta | URL>" [plantilla]
+# Adapta el CV a la oferta y deja los PDF en /tmp. Pensado para scripts y agentes.
+set -u
+API="${CV_API:-http://127.0.0.1:8000}"
+OFERTA="${1:?Uso: cv-api \"<oferta|ruta|URL>\" [canva|clasico|dos-columnas]}"
+PLANTILLA="${2:-canva}"
+
+if ! curl -sf --max-time 10 "$API/salud" >/dev/null; then
+  echo "ERROR: la API no responde en $API" >&2
+  echo "Arráncala desde la raíz del proyecto:  python3 -m uvicorn web.app:app --port 8000" >&2
+  exit 1
+fi
+
+CUERPO=$(python3 -c '
+import json,sys,pathlib
+o=sys.argv[1]
+p=pathlib.Path(o)
+if p.exists() and p.is_file() and p.suffix.lower() in (".txt",".md"):
+    o=p.read_text(encoding="utf-8",errors="replace")
+print(json.dumps({"oferta":o,"plantilla":sys.argv[2]}))' "$OFERTA" "$PLANTILLA")
+
+RES=$(curl -s -X POST "$API/api/generar" -H "Content-Type: application/json" \
+      -d "$CUERPO" --max-time 900)
+
+CV_RES="$RES" python3 - "$API" <<'PY'
+import json,os,subprocess,sys
+api=sys.argv[1]
+try:
+    d=json.loads(os.environ["CV_RES"])
+except Exception as e:
+    print("ERROR: la API no devolvio JSON:", str(os.environ.get("CV_RES",""))[:300]); raise SystemExit(1)
+if "detail" in d:
+    print("ERROR:", str(d["detail"])[:400]); raise SystemExit(1)
+ref=d["ref"]
+print("ref     :", ref)
+print("titular :", d["cv"].get("titular",""))
+print("ATS     :", ", ".join(d.get("palabras_clave_ats") or [])[:150])
+for tipo in ("cv","carta"):
+    if d.get(f"pdf_{tipo}"):
+        destino=f"/tmp/{ref}-{tipo}.pdf"
+        subprocess.run(["curl","-s","-o",destino,f"{api}/api/pdf/{ref}?tipo={tipo}"],check=False)
+        print(f"{tipo:8}:", destino)
+if d.get("notas_para_candidato"):
+    print("\nOJO, la oferta pide cosas que tu CV no cubre:")
+    for n in d["notas_para_candidato"]: print("  -", n)
+PY

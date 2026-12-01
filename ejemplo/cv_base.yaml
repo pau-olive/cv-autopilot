@@ -1,0 +1,131 @@
+# CV BASE DE EJEMPLO. Persona, empresas y datos de contacto INVENTADOS.
+# Es la única fuente de verdad: la IA solo puede elegir y ordenar lo que hay aquí.
+# Sustitúyelo por el tuyo (a mano o con `cv import`) en data/cv_base.yaml.
+personal:
+  nombre: Laura Gómez Ferrer
+  titular: Técnica de Sistemas | Cloud y Automatización
+  email: laura.gomez@example.com
+  telefono: +34 910 000 123
+  ubicacion: Madrid
+  web: https://laura-gomez.example.com
+  linkedin: linkedin.com/in/laura-gomez-ejemplo
+perfil: Técnica de Sistemas con experiencia en soporte IT, administración de servidores
+  Linux y Windows y despliegue de servicios en la nube. Automatizo tareas repetitivas con
+  Python y Bash y me adapto rápido a equipos nuevos.
+experiencia:
+- puesto: Técnica de Sistemas y Cloud
+  empresa: Nubesur Tecnología
+  fechas_texto: 03/2025 - Actualidad
+  inicio: 2025-03
+  fin: actualidad
+  ubicacion: Madrid
+  bullets:
+  - Administración de servidores Linux (Ubuntu y Debian) y Windows Server para 40 clientes.
+  - Despliegue de aplicaciones en contenedores Docker sobre AWS.
+  - Automatización de copias de seguridad y tareas recurrentes con Python y Bash.
+  - Monitorización de servicios con Grafana y Zabbix y gestión de alertas.
+  tecnologias:
+  - Linux
+  - Docker
+  - AWS
+  - Python
+  - Bash
+- puesto: Técnica de Soporte IT
+  empresa: Grupo Alcorce Eventos
+  fechas_texto: 09/2022 - 02/2025
+  inicio: 2022-09
+  fin: 2025-02
+  ubicacion: Madrid
+  bullets:
+  - Soporte técnico a usuarios y resolución de incidencias en Microsoft 365 y Active Directory.
+  - Instalación y configuración de equipos, impresoras y redes para eventos de hasta 2.000 asistentes.
+  - Gestión de tickets en Jira siguiendo buenas prácticas ITIL.
+  - Control de inventario de hardware y licencias de software.
+  tecnologias:
+  - Microsoft 365
+  - Active Directory
+  - Jira
+  - Redes
+- puesto: Técnica de Microinformática (prácticas)
+  empresa: Clínica Dental Ribera
+  fechas_texto: 03/2022 - 06/2022
+  inicio: 2022-03
+  fin: 2022-06
+  ubicacion: Alcalá de Henares
+  bullets:
+  - Mantenimiento de equipos y periféricos de las consultas.
+  - Configuración de la red local y del wifi para pacientes.
+  tecnologias:
+  - Windows
+  - Redes
+formacion:
+- titulo: CFGS Administración de Sistemas Informáticos en Red
+  centro: Instituto Tecnológico Delta
+  fechas_texto: 09/2022 - 06/2024
+  inicio: 2022-09
+  fin: 2024-06
+  detalles: Modalidad dual
+- titulo: CFGM Sistemas Microinformáticos y Redes
+  centro: IES Valle Norte
+  fechas_texto: 09/2020 - 06/2022
+  inicio: 2020-09
+  fin: 2022-06
+  detalles: ''
+certificaciones:
+- nombre: AWS Certified Cloud Practitioner
+  emisor: Amazon Web Services
+  fecha: 2025-05
+  caducidad: 2028-05
+  estado: obtenida
+- nombre: Microsoft Azure Fundamentals (AZ-900)
+  emisor: Microsoft
+  fecha: 2024-11
+  caducidad: ''
+  estado: obtenida
+- nombre: Linux Essentials (010-160)
+  emisor: Linux Professional Institute
+  fecha: 2024-03
+  caducidad: ''
+  estado: obtenida
+- nombre: Google IT Support Professional Certificate
+  emisor: Google
+  fecha: 2023-06
+  caducidad: ''
+  estado: obtenida
+- nombre: CCNA - Cisco Certified Network Associate
+  emisor: Cisco Networking Academy
+  fecha: ''
+  caducidad: ''
+  estado: en curso
+habilidades:
+  tecnicas:
+  - Linux y Windows Server
+  - Docker y contenedores
+  - Infraestructura en AWS
+  - Python y Bash
+  - Microsoft 365 y Active Directory
+  - Redes locales y wifi
+  - Monitorización con Grafana
+  - Soporte técnico y ticketing
+  blandas:
+  - Trabajo en equipo
+  - Comunicación con usuarios
+  - Resolución de problemas
+idiomas:
+- idioma: CASTELLANO
+  nivel: Nativo
+  nivel_pct: 100
+- idioma: INGLÉS
+  nivel: B2
+  nivel_pct: 70
+- idioma: FRANCÉS
+  nivel: A2
+  nivel_pct: 30
+proyectos:
+- nombre: Panel de copias de seguridad
+  descripcion: Script en Python que comprueba cada noche las copias de los servidores y envía un resumen.
+otros:
+  carnet_conducir: B
+  disponibilidad: Inmediata
+  intereses: []
+habilidades_nivel: {}

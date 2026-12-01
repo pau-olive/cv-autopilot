@@ -1,0 +1,77 @@
+# Traducciones FIJAS del CV base (cv_autopilot/traduccion.py).
+# Clave = texto exacto de cv_base.yaml; valor = como sale en el CV.
+# Se puede corregir a mano: lo que pongas aquí es lo que sale.
+ca:
+  Panel de copias de seguridad: Panell de còpies de seguretat
+  Script en Python que comprueba cada noche las copias de los servidores y envía un resumen.: Script en Python que comprova cada nit les còpies dels servidors i envia un resum.
+  'Administración de servidores Linux (Ubuntu y Debian) y Windows Server para 40 clientes.': Administració de servidors Linux (Ubuntu i Debian) i Windows Server per a 40 clients.
+  Automatización de copias de seguridad y tareas recurrentes con Python y Bash.: Automatització de còpies de seguretat i tasques recurrents amb Python i Bash.
+  B2: B2
+  A2: A2
+  CASTELLANO: CASTELLÀ
+  CFGM Sistemas Microinformáticos y Redes: CFGM Sistemes Microinformàtics i Xarxes
+  CFGS Administración de Sistemas Informáticos en Red: CFGS Administració de Sistemes Informàtics en Xarxa
+  Comunicación con usuarios: Comunicació amb usuaris
+  Configuración de la red local y del wifi para pacientes.: Configuració de la xarxa local i del wifi per a pacients.
+  Control de inventario de hardware y licencias de software.: Control d'inventari de maquinari i llicències de programari.
+  Despliegue de aplicaciones en contenedores Docker sobre AWS.: Desplegament d'aplicacions en contenidors Docker sobre AWS.
+  Docker y contenedores: Docker i contenidors
+  FRANCÉS: FRANCÈS
+  Gestión de tickets en Jira siguiendo buenas prácticas ITIL.: Gestió de tiquets a Jira seguint bones pràctiques ITIL.
+  Infraestructura en AWS: Infraestructura a AWS
+  INGLÉS: ANGLÈS
+  Instalación y configuración de equipos, impresoras y redes para eventos de hasta 2.000 asistentes.: Instal·lació i configuració d'equips, impressores i xarxes per a esdeveniments de fins a 2.000 assistents.
+  Linux y Windows Server: Linux i Windows Server
+  Mantenimiento de equipos y periféricos de las consultas.: Manteniment d'equips i perifèrics de les consultes.
+  Microsoft 365 y Active Directory: Microsoft 365 i Active Directory
+  Monitorización con Grafana: Monitorització amb Grafana
+  Monitorización de servicios con Grafana y Zabbix y gestión de alertas.: Monitorització de serveis amb Grafana i Zabbix i gestió d'alertes.
+  Nativo: Natiu
+  Python y Bash: Python i Bash
+  Redes locales y wifi: Xarxes locals i wifi
+  Resolución de problemas: Resolució de problemes
+  Soporte técnico a usuarios y resolución de incidencias en Microsoft 365 y Active Directory.: Suport tècnic a usuaris i resolució d'incidències a Microsoft 365 i Active Directory.
+  Soporte técnico y ticketing: Suport tècnic i ticketing
+  Trabajo en equipo: Treball en equip
+  Técnica de Microinformática (prácticas): Tècnica de Microinformàtica (pràctiques)
+  Técnica de Sistemas y Cloud: Tècnica de Sistemes i Cloud
+  Técnica de Sistemas | Cloud y Automatización: Tècnica de Sistemes | Cloud i Automatització
+  Técnica de Soporte IT: Tècnica de Suport IT
+  Técnica de Sistemas con experiencia en soporte IT, administración de servidores Linux y Windows y despliegue de servicios en la nube. Automatizo tareas repetitivas con Python y Bash y me adapto rápido a equipos nuevos.: Tècnica de Sistemes amb experiència en suport IT, administració de servidors Linux i Windows i desplegament de serveis al núvol. Automatitzo tasques repetitives amb Python i Bash i m'adapto ràpid a equips nous.
+en:
+  Panel de copias de seguridad: Backup dashboard
+  Script en Python que comprueba cada noche las copias de los servidores y envía un resumen.: Python script that checks the server backups every night and sends a summary.
+  'Administración de servidores Linux (Ubuntu y Debian) y Windows Server para 40 clientes.': Administration of Linux (Ubuntu and Debian) and Windows Server servers for 40 clients.
+  Automatización de copias de seguridad y tareas recurrentes con Python y Bash.: Automation of backups and recurring tasks with Python and Bash.
+  B2: B2
+  A2: A2
+  CASTELLANO: SPANISH
+  CFGM Sistemas Microinformáticos y Redes: Vocational Diploma in Microcomputer Systems and Networks
+  CFGS Administración de Sistemas Informáticos en Red: Higher Vocational Diploma in Network Systems Administration
+  Comunicación con usuarios: User communication
+  Configuración de la red local y del wifi para pacientes.: Configuration of the local network and patient wifi.
+  Control de inventario de hardware y licencias de software.: Hardware and software licence inventory control.
+  Despliegue de aplicaciones en contenedores Docker sobre AWS.: Deployment of applications in Docker containers on AWS.
+  Docker y contenedores: Docker and containers
+  FRANCÉS: FRENCH
+  Gestión de tickets en Jira siguiendo buenas prácticas ITIL.: Ticket management in Jira following ITIL good practices.
+  Infraestructura en AWS: AWS infrastructure
+  INGLÉS: ENGLISH
+  Instalación y configuración de equipos, impresoras y redes para eventos de hasta 2.000 asistentes.: Installation and configuration of computers, printers and networks for events of up to 2,000 attendees.
+  Linux y Windows Server: Linux and Windows Server
+  Mantenimiento de equipos y periféricos de las consultas.: Maintenance of computers and peripherals in the clinic rooms.
+  Microsoft 365 y Active Directory: Microsoft 365 and Active Directory
+  Monitorización con Grafana: Monitoring with Grafana
+  Monitorización de servicios con Grafana y Zabbix y gestión de alertas.: Service monitoring with Grafana and Zabbix and alert management.
+  Nativo: Native
+  Python y Bash: Python and Bash
+  Redes locales y wifi: Local networks and wifi
+  Resolución de problemas: Problem solving
+  Soporte técnico a usuarios y resolución de incidencias en Microsoft 365 y Active Directory.: Technical support for users and incident resolution in Microsoft 365 and Active Directory.
+  Soporte técnico y ticketing: Technical support and ticketing
+  Trabajo en equipo: Teamwork
+  Técnica de Microinformática (prácticas): Microcomputing Technician (internship)
+  Técnica de Sistemas y Cloud: Systems and Cloud Technician
+  Técnica de Sistemas | Cloud y Automatización: Systems Technician | Cloud and Automation
+  Técnica de Soporte IT: IT Support Technician
+  Técnica de Sistemas con experiencia en soporte IT, administración de servidores Linux y Windows y despliegue de servicios en la nube. Automatizo tareas repetitivas con Python y Bash y me adapto rápido a equipos nuevos.: Systems Technician with experience in IT support, administration of Linux and Windows servers and deployment of cloud services. I automate repetitive tasks with Python and Bash and adapt quickly to new teams.

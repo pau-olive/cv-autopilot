@@ -1,0 +1,20 @@
+Técnico/a de Soporte IT (Helpdesk N1-N2)
+Empresa: Helix Retail Group
+Ubicación: Madrid (presencial)
+
+Incorporamos un/a técnico/a de soporte para atender a los usuarios de nuestras tiendas y
+oficinas centrales.
+
+Funciones:
+- Resolución de incidencias en Microsoft 365 y Active Directory.
+- Gestión de tickets en Jira.
+- Alta y configuración de equipos, impresoras e inventario de hardware.
+
+Requisitos:
+- Experiencia en soporte técnico a usuarios.
+- Windows y Microsoft 365.
+- Conocimientos de ITIL.
+
+Valorable:
+- Inglés.
+- Conocimientos de redes.

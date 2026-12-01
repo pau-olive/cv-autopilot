@@ -1,0 +1,57 @@
+/* Estilos comunes: sobrios, legibles y ATS-friendly (texto real, sin imágenes). */
+@page { size: A4; margin: 14mm 14mm 12mm 14mm; }
+
+:root {
+  --tinta: #12181f;
+  --suave: #4a5560;
+  --linea: #d7dde3;
+  --acento: #12507a;
+  --fondo-lat: #f4f6f8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, Helvetica, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.42;
+  color: var(--tinta);
+  margin: 0;
+}
+
+h1 { font-size: 20pt; margin: 0; text-transform: uppercase; }
+h2 {
+  font-size: 10pt; text-transform: uppercase; letter-spacing: .3px;
+  color: var(--acento); margin: 14px 0 6px; padding-bottom: 3px;
+  border-bottom: 1.2px solid var(--linea);
+}
+h3 { font-size: 10.2pt; margin: 0; }
+p { margin: 0 0 6px; }
+ul { margin: 4px 0 0; padding-left: 15px; }
+li { margin-bottom: 2.5px; }
+a { color: var(--acento); text-decoration: none; }
+
+.titular { font-size: 10.6pt; color: var(--suave); margin-top: 3px; letter-spacing: .4px; }
+.contacto { font-size: 8.8pt; color: var(--suave); margin-top: 7px; }
+.contacto .sep { color: var(--linea); }
+
+.cabecera { border-bottom: 2px solid var(--acento); padding-bottom: 9px; margin-bottom: 4px; }
+
+.item { margin-bottom: 9px; page-break-inside: avoid; }
+.item-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.empresa { font-size: 9.4pt; color: var(--acento); font-weight: bold; }
+.fechas { font-size: 8.4pt; color: var(--suave); white-space: nowrap; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.chip {
+  font-size: 8.2pt; background: var(--fondo-lat); border: 1px solid var(--linea);
+  border-radius: 3px; padding: 1.5px 6px; color: var(--suave);
+}
+
+/* Nada de texto blanco ni palabras clave ocultas: los ATS modernos lo penalizan
+   y es engañoso. Las palabras clave van en secciones visibles y reales. */
+
+/* Habilidades agrupadas (tecnicas / blandas) */
+.chips-grupo { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; }
+.chips-etiqueta { font-size: 8.5pt; font-weight: 600; color: #5a6672;
+                  min-width: 62px; text-transform: uppercase; letter-spacing: .3px; }

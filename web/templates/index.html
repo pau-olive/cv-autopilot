@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CV Autopilot</title>
+<link rel="stylesheet" href="/static/estilo.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23001379'/><text x='50' y='66' font-size='46' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'>CV</text></svg>">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="marca">
+    <span class="logo">CV</span>
+    <div>
+      <h1>CV Autopilot</h1>
+      <p class="sub">Pega la oferta y te devuelve tu CV enfocado a ese puesto</p>
+    </div>
+  </div>
+  <a href="/ofertas" style="color:inherit;margin-right:16px">Ofertas &rarr;</a>
+  <div class="estado" id="estado-servicio">comprobando…</div>
+  <div class="estado demo" id="modo-demo" hidden title="Sin claves de IA: análisis y selección con el motor heurístico local">Modo demo</div>
+</header>
+
+<main class="tablero">
+
+  <!-- ------------------------- Panel izquierdo: oferta ------------------------- -->
+  <section class="panel panel-oferta">
+    <h2>1. La oferta</h2>
+
+    <div class="pestanas" role="tablist">
+      <button class="pest activa" data-modo="texto" role="tab">Pegar texto</button>
+      <button class="pest" data-modo="url" role="tab">Desde una URL</button>
+    </div>
+
+    <div id="campo-texto">
+      <textarea id="oferta" rows="16" spellcheck="false"
+        placeholder="Pega aquí el anuncio entero: puesto, empresa, requisitos, tecnologías…
+
+Cuanto más completo, mejor sale la adaptación."></textarea>
+    </div>
+
+    <div id="campo-url" hidden>
+      <input type="url" id="url" placeholder="https://empresa.com/empleo/tecnico-sistemas">
+      <p class="aviso">LinkedIn e InfoJobs bloquean la lectura automática. Si falla,
+        copia el texto del anuncio y pégalo en la otra pestaña.</p>
+    </div>
+
+    <div class="opciones">
+      <label>Diseño
+        <select id="plantilla">
+          <option value="canva">Canva (con foto, a color)</option>
+          <option value="clasico">Clásico (ATS, una columna, sin foto)</option>
+          <option value="dos-columnas">Dos columnas</option>
+        </select>
+      </label>
+      <label>Idioma
+        <select id="idioma">
+          <option value="">El de la oferta</option>
+          <option value="es">Español</option>
+          <option value="ca">Català</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+
+    <button id="btn-adaptar" class="principal">Adaptar mi CV</button>
+    <p class="nota">La IA solo elige y ordena lo que ya está en tu CV base.
+      Un validador rechaza cualquier dato inventado.</p>
+  </section>
+
+  <!-- ------------------------- Panel derecho: resultado ------------------------ -->
+  <section class="panel panel-resultado">
+    <div id="vacio" class="vacio">
+      <div class="vacio-icono"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+      <p>Aquí aparecerá tu CV adaptado, listo para editar y descargar.</p>
+    </div>
+
+    <div id="cargando" class="cargando" hidden>
+      <div class="spinner"></div>
+      <p id="paso-actual">Leyendo la oferta…</p>
+      <p class="nota">Suele tardar entre 30 y 90 segundos.</p>
+    </div>
+
+    <div id="error" class="error" hidden>
+      <strong>No ha salido</strong>
+      <pre id="error-texto"></pre>
+      <button class="secundario" onclick="ocultarError()">Cerrar</button>
+    </div>
+
+    <div id="resultado" hidden>
+      <div class="resumen-oferta">
+        <h2 id="r-puesto"></h2>
+        <p id="r-empresa"></p>
+        <div id="r-etiquetas" class="etiquetas"></div>
+      </div>
+
+      <div id="huecos" class="huecos" hidden>
+        <strong>Ojo a estos huecos</strong>
+        <ul id="huecos-lista"></ul>
+      </div>
+
+      <h2>2. Revisa y edita</h2>
+      <p class="nota">Todo lo de abajo es editable. Los cambios entran en el PDF.</p>
+
+      <div class="ojo">
+        <strong>Léete los bullets antes de descargar.</strong>
+        Empresas, puestos, fechas y certificaciones están blindados y los bullets
+        se copian literalmente de tu CV base. Si editas algo, el PDF se vuelve a
+        validar: quita lo que no puedas defender en una entrevista.
+      </div>
+
+      <label class="campo">Titular
+        <input type="text" id="e-titular">
+      </label>
+
+      <label class="campo">Perfil
+        <textarea id="e-perfil" rows="5"></textarea>
+      </label>
+
+      <div class="campo">
+        <span class="etiqueta-campo">Experiencia <em>(empresas, puestos y fechas van bloqueados: son datos reales)</em></span>
+        <div id="e-experiencia"></div>
+      </div>
+
+      <label class="campo">Habilidades <em>(una por línea, en orden de relevancia)</em>
+        <textarea id="e-habilidades" rows="6"></textarea>
+      </label>
+
+      <label class="campo">Certificaciones <em>(desmarca las que no quieras en este CV)</em>
+        <div id="e-certificaciones" class="lista-check"></div>
+      </label>
+
+      <label class="campo">Palabras clave ATS detectadas
+        <div id="e-ats" class="etiquetas"></div>
+      </label>
+
+      <details class="campo">
+        <summary>Carta de presentación</summary>
+        <label class="campo">Asunto <input type="text" id="e-carta-asunto"></label>
+        <label class="campo">Cuerpo <textarea id="e-carta-cuerpo" rows="12"></textarea></label>
+      </details>
+
+      <h2>3. Descarga</h2>
+      <div class="acciones">
+        <button id="btn-pdf" class="principal">Descargar CV en PDF</button>
+        <button id="btn-carta" class="secundario">Carta en PDF</button>
+        <button id="btn-texto" class="secundario">Copiar como texto</button>
+        <button id="btn-otra" class="secundario">Otra oferta</button>
+      </div>
+      <p id="msg-descarga" class="nota"></p>
+    </div>
+  </section>
+
+</main>
+
+<section class="panel" style="max-width: 1500px; margin: 0 auto 60px; padding: 20px 24px;">
+  <h2>Candidaturas ya generadas</h2>
+  <div id="hist-cargando" class="nota">Cargando…</div>
+  <div id="hist-vacio" class="nota" hidden>Todavía no se ha generado ninguna candidatura.</div>
+  <div id="hist-lista"></div>
+</section>
+
+<section id="visor" class="panel" style="max-width: 1800px; margin: 0 auto 60px; padding: 16px 20px;" hidden>
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+    <div>
+      <strong id="visor-puesto"></strong>
+      <span class="nota" id="visor-empresa" style="margin:0 0 0 8px;"></span>
+    </div>
+    <button class="secundario" id="visor-cerrar">Cerrar</button>
+  </div>
+  <div class="visor-3col">
+    <div class="visor-col"><div class="visor-titulo">CV</div><iframe id="visor-cv"></iframe></div>
+    <div class="visor-col"><div class="visor-titulo">Carta de presentación</div><iframe id="visor-carta"></iframe></div>
+    <div class="visor-col"><div class="visor-titulo">Oferta original</div><iframe id="visor-oferta"></iframe></div>
+  </div>
+</section>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

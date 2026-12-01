@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="{{ idioma or 'es' }}">
+<head>
+<meta charset="utf-8">
+<title>{{ p.nombre }} — CV</title>
+<style>
+/* ------------------------------------------------------------------ *
+ * Calco de un CV diseñado en Canva. Todas las medidas están en puntos y
+ * salen de medir el PDF original con PyMuPDF: tipografías, cuerpos,
+ * sangrías y interlineados.
+ * Las fuentes (OFL) van en templates/fuentes/: no hace falta instalarlas.
+ * ------------------------------------------------------------------ */
+@font-face { font-family: "Montserrat"; font-weight: 300; src: url("{{ fuentes }}/Montserrat-Light.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 400; src: url("{{ fuentes }}/Montserrat-Regular.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; src: url("{{ fuentes }}/Montserrat-SemiBold.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 700; src: url("{{ fuentes }}/Montserrat-Bold.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 400; font-style: italic; src: url("{{ fuentes }}/Montserrat-Italic.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 700; font-style: italic; src: url("{{ fuentes }}/Montserrat-BoldItalic.ttf"); }
+@font-face { font-family: "Raleway"; font-weight: 700; src: url("{{ fuentes }}/Raleway-Bold.ttf"); }
+@font-face { font-family: "Raleway"; font-weight: 900; src: url("{{ fuentes }}/Raleway-Black.ttf"); }
+@font-face { font-family: "Catamaran"; font-weight: 300; src: url("{{ fuentes }}/Catamaran-Light.ttf"); }
+@page {
+  size: A4;                       /* 595.5 x 842.25 pt */
+  margin: 0;
+  background: linear-gradient(to right, #001379 35.38%, #EEEEEE 35.38%);
+}
+@page :first {
+  background: linear-gradient(to right, #001379 35.38%, #FFFFFF 35.38%);
+}
+
+html, body { margin: 0; padding: 0; }
+body {
+  position: relative;
+  font-family: "Montserrat";
+  font-weight: 300;
+  color: #000;
+  -weasy-hyphens: none;
+}
+
+/* ================== BARRA LATERAL (solo página 1) ================== *
+ * El Canva original clavaba cada bloque con un `top` medido a mano. Con un
+ * CV adaptado el texto crece o mengua, así que aquí la barra es una columna
+ * flexible: mismo margen a izquierda y derecha (26pt), y el aire sobrante
+ * se reparte por igual entre los bloques. Así siempre queda encuadrada.
+ * ------------------------------------------------------------------ */
+.lateral {
+  position: absolute;
+  top: 0; left: 0;
+  width: 210.7pt;
+  height: 842.25pt;
+  box-sizing: border-box;
+  padding: 59.5pt 26pt 30pt 26pt;   /* la foto arranca donde el original */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 20pt;                        /* aire igual entre bloques */
+}
+.foto {
+  align-self: center;
+  width: 109.6pt; height: 109.6pt;
+  border-radius: 50%;
+  flex: none;
+}
+.lateral h2 {
+  font-family: "Raleway";
+  font-weight: 700;
+  color: #FFFFFF;
+  font-size: 14.12pt;
+  letter-spacing: 0;  /* con letter-spacing, pdftotext (y los ATS) leen "C O N TAC TO" */
+  margin: 0;
+  line-height: 1.1;
+}
+.lateral .bloque { flex: none; }
+
+/* --- perfil --- */
+#perfil p {
+  font-size: 9.56pt;
+  line-height: 12.75pt;
+  color: #FFFFFF;
+  margin: 7.1pt 0 0 0;
+  text-align: left;                 /* justificado: rios blancos en 158pt (21/09/2026) */
+}
+
+/* --- contacto --- */
+#contacto ul { list-style: none; margin: 11.8pt 0 0 0; padding: 0; }
+#contacto li {
+  font-size: 11.09pt;
+  line-height: 14.2pt;
+  color: #FFFFFF;
+  margin-bottom: 8.8pt;
+  padding-left: 26pt;
+  min-height: 14.2pt;
+  position: relative;
+  word-wrap: break-word;
+}
+#contacto li:last-child { margin-bottom: 0; }
+/* enlaces del contacto: mismo aspecto que el texto, pero clicables en el PDF */
+a.enlace-contacto { color: inherit; text-decoration: none; }
+#contacto li svg { position: absolute; left: 0; top: 0.6pt; }
+
+/* --- habilidades --- *
+ * Este bloque se come todo el hueco que queda hasta el pie de la barra
+ * (flex: 1) y reparte las viñetas a intervalos iguales (space-between), así
+ * que el rectángulo azul queda lleno y simétrico con la lista que traiga cada
+ * oferta. El cuerpo de letra lo calcula `canva.caja_habilidades()`.
+ * ------------------------------------------------------------------ */
+#habilidades {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#habilidades h2 { color: #EFEFEF; flex: none; }
+#habilidades ul {
+  list-style: none;
+  margin: 9.8pt 0 0 0;
+  padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: {{ hab.reparto }};
+}
+#habilidades li {
+  font-size: {{ hab.fs }}pt;
+  line-height: {{ hab.lh }}pt;
+  color: #EFEFEF;
+  padding-left: 9.3pt;
+  margin-bottom: {{ hab.gap }}pt;
+  position: relative;
+  flex: none;
+}
+#habilidades li:last-child { margin-bottom: 0; }
+#habilidades li::before {          /* punto redondo, proporcional al cuerpo */
+  content: "";
+  position: absolute;
+  left: -0.35pt; top: {{ (hab.lh / 2 - 1.15)|round(2) }}pt;
+  width: 2.3pt; height: 2.3pt;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* --- anillos de habilidades personales --- */
+/* A sangre: ocupan los 210.7pt de la barra para quedar centrados en ella. */
+.anillos {
+  flex: none;
+  margin: 0 -26pt;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 9pt;
+  justify-items: center;
+}
+.anillo {
+  width: 81.6pt;
+  text-align: center;
+}
+.anillo svg { display: block; margin: 0 auto; }
+.anillo span {
+  display: block;
+  font-family: "Catamaran";
+  font-weight: 300;
+  font-size: 7.51pt;
+  line-height: 9pt;
+  color: #EFEFEF;
+  margin-top: 5.5pt;
+}
+
+/* ===================== COLUMNA DERECHA ===================== */
+main { margin-left: 210.7pt; }
+
+.nombre {
+  font-family: "Raleway";
+  font-weight: 900;
+  font-size: 31.98pt;
+  line-height: 36pt;
+  letter-spacing: 0;  /* mismo motivo que .titular: pdftotext rompe el nombre en letras sueltas */
+  color: #001379;
+  margin: 0;
+  padding: 48pt 20pt 0 45.5pt;     /* x = 256.2pt en el original; alto ajustado para que
+                                      DOMINIO DE IDIOMAS cierre la pagina 1 (18/09/2026) */
+  text-transform: uppercase;
+}
+.titular {                          /* el cargo, que hasta ahora no se pintaba */
+  font-family: "Raleway";
+  font-weight: 700;
+  font-size: 12pt;
+  line-height: 14.5pt;
+  letter-spacing: 0;               /* con letter-spacing, pdftotext (y los ATS)
+                                      leen "T ÉC N I CO E N S I S T E M AS" */
+  color: #3A4A9F;
+  margin: 6pt 0 0 0;
+  padding: 0 20pt 0 46.5pt;
+  text-transform: uppercase;
+}
+
+.seccion { padding: 0 22pt 0 32pt; }   /* x = 241.8pt */
+.seccion h2 {
+  font-family: "Raleway";
+  font-weight: 700;
+  font-size: 17.38pt;
+  letter-spacing: 0;  /* mismo motivo que .titular: evitar que pdftotext/ATS rompan la palabra */
+  color: #000;
+  margin: 0;
+  line-height: 1.15;
+}
+#experiencia { margin-top: {{ aire.experiencia }}pt; }
+#formacion   { margin-top: {{ aire.formacion }}pt; }
+/* break-inside: la seccion de idiomas se partia entre paginas y dejaba una
+   pagina 2 con 4 lineas; ahora o entra entera o no entra (18/09/2026). */
+#idiomas     { margin-top: {{ aire.idiomas }}pt; break-inside: avoid; }
+#idiomas h2  { font-size: 13.39pt; letter-spacing: 0; }
+
+/* --- experiencia --- */
+.puesto {
+  font-family: "Raleway";
+  font-weight: 700;
+  font-size: 11.09pt;
+  line-height: 13pt;
+  margin: 0;
+}
+.trabajo { margin-top: {{ aire.trabajo1 }}pt; break-inside: avoid; }
+.trabajo + .trabajo { margin-top: {{ aire.trabajo }}pt; }
+.trabajo ul { list-style: none; margin: {{ aire.bullets }}pt 0 0 0; padding: 0; }
+.trabajo li {
+  font-size: 10.28pt;
+  line-height: 13.5pt;
+  padding-left: 15.4pt;    /* 257.3 - 241.9 */
+  position: relative;
+}
+.trabajo li::before {              /* punto redondo de 2.75 pt, como el original */
+  content: "";
+  position: absolute;
+  left: 3pt; top: 5.4pt;
+  width: 2.75pt; height: 2.75pt;
+  border-radius: 50%;
+  background: currentColor;
+}
+.empresa {
+  font-family: "Montserrat";
+  font-weight: 700;
+  font-style: italic;
+  font-size: 9.07pt;
+  line-height: 11pt;
+  margin: 2.6pt 0 0 3.6pt;
+}
+.fechas {
+  font-size: 9.07pt;
+  line-height: 11pt;
+  color: #444;
+  margin: 1.6pt 0 0 3.6pt;   /* misma sangria que la empresa: iban a 3.2 y bailaban */
+}
+
+/* --- formación --- */
+.estudio { margin-top: {{ aire.estudio1 }}pt; }
+.estudio + .estudio { margin-top: {{ aire.estudio }}pt; }
+.titulo-estudio {
+  font-family: "Raleway";
+  font-weight: 700;
+  font-size: 12.10pt;
+  line-height: 16.5pt;
+  margin: 0 0 0 1pt;
+}
+.estudio .empresa { margin-top: 0.9pt; }
+
+/* --- idiomas --- */
+.idioma {
+  margin-top: {{ aire.idioma }}pt;
+  height: 11pt;
+  position: relative;
+}
+.idioma .nombre-idioma {
+  font-size: 9.07pt;
+  line-height: 11pt;
+  position: absolute;
+  left: 7.1pt;             /* 248.9 - 241.8 */
+  top: 0;
+}
+.idioma .barra {
+  position: absolute;
+  left: 103.7pt;           /* 345.5 - 241.8 */
+  top: 2.5pt;
+  width: 134pt;
+  height: 7.4pt;
+  border-radius: 3.7pt;
+  background: #879CFA;
+}
+.idioma .barra i {
+  display: block;
+  height: 7.4pt;
+  border-radius: 3.7pt;
+  background: #001379;
+}
+.idioma .nivel {                    /* "Nativo" / "Intermedio": la barra sola no dice nada */
+  font-size: 9.07pt;
+  line-height: 11pt;
+  color: #333;
+  position: absolute;
+  left: 245pt;
+  top: 0;
+}
+
+/* ===================== PÁGINA 2: CERTIFICACIONES ===================== */
+#certificaciones {
+  break-before: page;
+  padding: 0 16pt 0 16.2pt;   /* x = 226.9pt */
+  position: relative;         /* ancla del lateral de la pagina 2 */
+}
+/* La franja azul de la pagina 2 estaba vacia de arriba abajo: media hoja de
+   tinta sin nada. Ahora lleva la identificacion, por si la hoja se imprime
+   suelta o se separa de la primera. */
+.lateral-cert {
+  position: absolute;
+  top: 0; left: -210.7pt;
+  width: 210.7pt;
+  height: 842.25pt;
+  box-sizing: border-box;
+  padding: 96pt 26pt 30pt 26pt;
+  color: #FFFFFF;
+}
+.lateral-cert .quien {
+  font-family: "Raleway";
+  font-weight: 900;
+  font-size: 15pt;
+  line-height: 19pt;
+  letter-spacing: 0;  /* mismo motivo: no romper el nombre para un lector ATS */
+  margin: 0;
+  text-transform: uppercase;
+}
+.lateral-cert .raya {
+  height: 1.4pt;
+  background: #879CFA;
+  margin: 12pt 0 12pt 0;
+  width: 70pt;
+}
+.lateral-cert .que {
+  font-size: 9.56pt;
+  line-height: 13pt;
+  color: #D8DEFF;
+  margin: 0 0 22pt 0;
+}
+.lateral-cert .dato {
+  font-size: 9.2pt;
+  line-height: 13pt;
+  color: #EFEFEF;
+  margin: 0 0 6pt 0;
+  word-wrap: break-word;
+}
+#certificaciones h1 {
+  font-family: "Raleway";
+  font-weight: 700;
+  font-size: 31.98pt;
+  line-height: 38pt;
+  letter-spacing: 0;                /* era 1.9pt: pdftotext rompia "CERTIFICACIONES" en letras sueltas */
+  text-transform: uppercase;
+  color: #001379;
+  margin: 0;
+  padding: 40.5pt 0 0 5.4pt;
+}
+#certificaciones h1 + .regla {
+  height: 1.6pt;
+  background: #001379;
+  margin: 12pt -15.3pt 13.9pt 0;   /* llega hasta x=594.8, como el original */
+}
+.cert { padding-top: {{ cert_padding }}pt; position: relative; }
+.regla + .cert { padding-top: 0; }   /* la primera cae siempre en y=107 */
+.cert + .cert::before {              /* separador gris: de margen a margen del texto,
+                                        antes arrancaba 45pt dentro y moria a media caja */
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 0.8pt;
+  background: #D8D8D8;
+}
+.cert .nombre-cert {
+  font-family: "Raleway";
+  font-weight: 700;
+  font-size: 11.09pt;
+  line-height: 15pt;
+  color: #000;
+  margin: 0;
+}
+.cert .emisor {
+  font-size: 9pt;
+  line-height: 11pt;
+  color: #010066;
+  margin: 4.5pt 0 0 0;
+}
+.cert .cuando {
+  font-size: 8.5pt;
+  line-height: 10.5pt;
+  color: #555555;
+  margin: 4.6pt 0 1.8pt 0;
+}
+</style>
+</head>
+<body>
+
+{# =================== BARRA LATERAL =================== #}
+<div class="lateral">
+  {% if foto %}<img class="foto" src="{{ foto }}" alt="Foto de {{ p.nombre }}">{% endif %}
+
+  <div class="bloque" id="perfil">
+    <h2>{{ t.perfil_personal|upper }}</h2>
+    <p>{{ cv.perfil }}</p>
+  </div>
+
+  <div class="bloque" id="contacto">
+    <h2>{{ t.contacto|upper }}</h2>
+    <ul>
+      {% if p.ubicacion %}<li>{{ icono('ubicacion') }}{{ p.ubicacion }}</li>{% endif %}
+      {% if p.email %}<li>{{ icono('email') }}{{ p.email }}</li>{% endif %}
+      {% if p.telefono %}<li>{{ icono('telefono') }}{{ p.telefono }}</li>{% endif %}
+      {% if p.linkedin %}<li>{{ icono('linkedin') }}<a class="enlace-contacto" href="{{ p.linkedin|linkedin_url }}">{{ p.linkedin|linkedin_texto }}</a></li>{% endif %}
+      {% if p.web %}<li>{{ icono('web') }}{{ p.web|replace('https://','')|replace('http://','') }}</li>{% endif %}
+      {% if p.github %}<li>{{ icono('github') }}{{ p.github }}</li>{% endif %}
+    </ul>
+  </div>
+
+  <div class="bloque" id="habilidades">
+    <h2>{{ t.habilidades|upper }}</h2>
+    <ul>
+      {% for linea in hab.lineas %}
+      <li>{{ linea }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if anillos %}
+  <div class="anillos">
+    {% for a in anillos %}
+    <div class="anillo">
+      {{ anillo_svg(a.pct) }}
+      <span>{{ a.nombre }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{# =================== COLUMNA DERECHA =================== #}
+<main>
+  <h1 class="nombre">{{ nombre_l1 }}{% if nombre_l2 %}<br>{{ nombre_l2 }}{% endif %}</h1>
+  {% if p.titular %}
+  {% set _t = p.titular.split('|') %}
+  <p class="titular">{{ _t[0]|trim }}{% if _t|length > 1 %}<br>{{ _t[1:]|join(' | ')|trim }}{% endif %}</p>
+  {% endif %}
+
+  {% if cv.experiencia %}
+  <section class="seccion" id="experiencia">
+    <h2>{{ t.experiencia|upper }}</h2>
+    {% for e in cv.experiencia %}
+    <div class="trabajo">
+      <p class="puesto">{{ e.puesto }}</p>
+      {% if e.empresa %}<p class="empresa">{{ e.empresa }}</p>{% endif %}
+      {% if e.fechas_texto %}<p class="fechas">{{ e.fechas_texto }}</p>{% endif %}
+      {% if e.bullets %}
+      <ul>
+        {% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if cv.formacion %}
+  <section class="seccion" id="formacion">
+    <h2>{{ t.formacion|upper }}</h2>
+    {% for f in cv.formacion %}
+    <div class="estudio">
+      <p class="titulo-estudio">{{ f.titulo }}</p>
+      {% if f.centro %}<p class="empresa">{{ f.centro }}</p>{% endif %}
+      {% if f.fechas_texto %}<p class="fechas">{{ f.fechas_texto }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if cv.idiomas %}
+  <section class="seccion" id="idiomas">
+    <h2>{{ t.dominio_idiomas|upper }}</h2>
+    {% for i in cv.idiomas %}
+    <div class="idioma">
+      <span class="nombre-idioma">{{ i.idioma }}</span>
+      <span class="barra"><i style="width: {{ i.pct }}%"></i></span>
+      {% if i.nivel %}<span class="nivel">{{ i.nivel }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if cv.certificaciones %}
+  <section id="certificaciones">
+    <aside class="lateral-cert">
+      <p class="quien">{{ p.nombre }}</p>
+      <div class="raya"></div>
+      {% if p.titular %}<p class="que">{{ p.titular }}</p>{% endif %}
+      {% if p.email %}<p class="dato">{{ p.email }}</p>{% endif %}
+      {% if p.telefono %}<p class="dato">{{ p.telefono }}</p>{% endif %}
+      {% if p.linkedin %}<p class="dato"><a class="enlace-contacto" href="{{ p.linkedin|linkedin_url }}">{{ p.linkedin|linkedin_texto }}</a></p>{% endif %}
+    </aside>
+    <h1>{{ t.certificaciones }}</h1>
+    <div class="regla"></div>
+    {% for c in cv.certificaciones %}
+    <div class="cert">
+      <p class="nombre-cert">{{ c.nombre }}</p>
+      {% if c.emisor %}<p class="emisor">{{ c.emisor }}</p>{% endif %}
+      <p class="cuando">{{ cert_fecha(c) }}</p>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</main>
+
+</body>
+</html>

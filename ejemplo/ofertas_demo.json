@@ -1,0 +1,58 @@
+[
+ {
+  "titulo": "Técnico/a de Sistemas Linux y Cloud",
+  "empresa": "Datavía Sistemas",
+  "ubicacion": "Madrid (híbrido)",
+  "url": "https://empleo.example.com/datavia/tecnico-sistemas-linux-cloud",
+  "descripcion": "Buscamos un/a técnico/a de sistemas para administrar servidores Linux (Ubuntu y Debian) y desplegar servicios en AWS con Docker. Requisitos: experiencia administrando Linux, conocimientos de Docker y AWS, scripting en Python o Bash. Se valorará Terraform, Kubernetes y monitorización con Grafana. Ofrecemos contrato indefinido, horario flexible y formación."
+ },
+ {
+  "titulo": "Técnico/a de Soporte IT (Helpdesk N1-N2)",
+  "empresa": "Helix Retail Group",
+  "ubicacion": "Madrid",
+  "url": "https://empleo.example.com/helix/soporte-it-helpdesk",
+  "descripcion": "Incorporamos técnico/a de soporte para atender a usuarios de tiendas y oficinas centrales. Funciones: resolución de incidencias en Microsoft 365 y Active Directory, gestión de tickets en Jira, alta de equipos e inventario. Requisitos: experiencia en soporte técnico, Windows, ITIL. Valorable inglés."
+ },
+ {
+  "titulo": "Cloud Support Engineer",
+  "empresa": "Orbital Cloud Labs",
+  "ubicacion": "Remote (Europe)",
+  "url": "https://jobs.example.com/orbital/cloud-support-engineer",
+  "descripcion": "We are looking for a Cloud Support Engineer to help our customers run workloads on AWS and Azure. You will troubleshoot Linux servers, Docker containers and networking issues, and automate tasks with Python. Requirements: 2+ years of experience in systems administration, AWS knowledge, good English. Nice to have: Kubernetes, Terraform."
+ },
+ {
+  "titulo": "Administrador/a de Sistemas Windows y Microsoft 365",
+  "empresa": "Ayuda TIC Consultores",
+  "ubicacion": "Madrid",
+  "url": "https://empleo.example.com/ayudatic/administrador-m365",
+  "descripcion": "Consultora tecnológica busca administrador/a de sistemas para gestionar Microsoft 365, Active Directory, Intune y Windows Server en clientes pyme. Requisitos: 3 años de experiencia, Windows Server, Microsoft 365. Se valora certificación de Azure y conocimientos de redes."
+ },
+ {
+  "titulo": "Técnico/a DevOps junior",
+  "empresa": "Marea Digital",
+  "ubicacion": "Remoto (España)",
+  "url": "https://empleo.example.com/marea/devops-junior",
+  "descripcion": "Startup de software busca perfil DevOps junior para mantener pipelines CI/CD con GitLab, contenedores Docker y despliegues en AWS. Requisitos: Linux, Docker, Git, scripting en Bash o Python. Valorable Kubernetes, Prometheus y Grafana."
+ },
+ {
+  "titulo": "Tècnic/a de Sistemes i Xarxes",
+  "empresa": "Fundació Arrel Digital",
+  "ubicacion": "Remot (Catalunya)",
+  "url": "https://feina.example.com/arrel/tecnic-sistemes-xarxes",
+  "descripcion": "Busquem una persona per mantenir la infraestructura de les nostres oficines: xarxes, wifi, servidors Windows i Linux i còpies de seguretat. També donaràs suport als usuaris amb Microsoft 365. Requisits: experiència en suport IT i xarxes, català i castellà. Oferim contracte estable i teletreball parcial."
+ },
+ {
+  "titulo": "Operador/a de Monitorización 24x7",
+  "empresa": "Kestrel Logistics",
+  "ubicacion": "Getafe",
+  "url": "https://empleo.example.com/kestrel/operador-monitorizacion",
+  "descripcion": "Centro de operaciones busca operador/a para la monitorización de servicios con Zabbix y Grafana, gestión de alertas y escalado de incidencias. Requisitos: conocimientos de Linux y redes, disponibilidad para turnos rotativos. Valorable ITIL."
+ },
+ {
+  "titulo": "Técnico/a de Microinformática",
+  "empresa": "Norte Energía Verde",
+  "ubicacion": "Madrid",
+  "url": "https://empleo.example.com/norte/microinformatica",
+  "descripcion": "Empresa del sector energético busca técnico/a de microinformática para mantenimiento de equipos y periféricos, configuración de redes locales y soporte a usuarios. Requisitos: CFGM o CFGS en informática, carnet de conducir. Valorable experiencia con Windows y Microsoft 365."
+ }
+]

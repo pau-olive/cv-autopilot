@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ofertas — CV Autopilot</title>
+<link rel="stylesheet" href="/static/estilo.css">
+<style>
+.ofr{border:1px solid #d9dce8;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff}
+.ofr h3{margin:0 0 2px;font-size:16px}.ofr .meta{font-size:13px;color:#555;margin-bottom:6px}
+.pts{display:inline-block;min-width:44px;text-align:center;font-weight:700;border-radius:8px;padding:3px 8px;color:#fff;background:#999;margin-right:8px}
+.pts.alta{background:#1b8a3b}.pts.media{background:#c98a00}.pts.baja{background:#b33}
+.acc{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.barra label{display:flex;flex-direction:column;font-size:13px;gap:3px}
+.enl a{margin-right:12px}
+.hist{font-size:13px;margin:8px 0}.hist a{cursor:pointer;margin-right:14px;display:inline-block}
+.chip{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;background:#e8eaf3;margin-left:6px}
+.chip.favorita{background:#ffe9a8}.chip.descartada{background:#eee;color:#777}.chip.enviada{background:#c8efd2}.chip.cv_generado{background:#d6e4ff}.chip.nueva{background:#ffd9d9}
+.ofr.descartada{opacity:.55}
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <div class="marca"><span class="logo">CV</span>
+    <div><h1>Ofertas</h1><p class="sub">Busca ofertas, puntúalas contra tu CV y genera el CV + carta de la que te interese</p></div></div>
+  <div class="estado vivo"><a href="/" style="color:inherit">← Adaptar CV a una oferta</a></div>
+</header>
+<section class="panel" style="max-width:1100px;margin:16px auto;padding:18px 22px">
+  <div class="barra">
+    <label>Palabras clave (separadas por coma)<input type="text" id="kw" value="cloud, devops, python, soporte it" style="min-width:300px"></label>
+    <label>Ubicación<input type="text" id="ubic" value="" placeholder="la de CV_UBICACION"></label>
+    <button class="principal" id="b-buscar">Buscar</button>
+    <button class="secundario" id="b-puntuar">Puntuar las sin puntuar</button>
+    <button class="secundario" id="b-todas">Ver guardadas</button>
+  </div>
+  <div class="barra" style="margin-top:10px">
+    <label>Estado<select id="f-marca"><option value="">Activas (sin descartadas)</option><option value="todas">Todas</option>
+      <option value="nueva">Nuevas</option><option value="vista">Vistas</option><option value="favorita">Favoritas</option>
+      <option value="cv_generado">CV generado</option><option value="enviada">Enviadas</option><option value="descartada">Descartadas</option></select></label>
+    <label>Búsqueda<select id="f-bus"><option value="0">Todas</option></select></label>
+    <label>Puntuación mínima<input type="number" id="f-min" value="0" min="0" max="100" style="width:80px"></label>
+    <label>Texto<input type="text" id="f-q" placeholder="título o empresa"></label>
+  </div>
+  <div class="hist" id="hist"></div>
+  <p class="nota" id="msg">Fuentes: Remotive, Arbeitnow, RemoteOK, Jobicy (remoto o de tu zona). Nunca se envía nada desde aquí: tú mandas la candidatura a mano.</p>
+  <div class="enl nota" id="enl"></div>
+  <div id="lista"></div>
+</section>
+<script>
+const $=(i)=>document.getElementById(i);
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let OFS=[];
+const ETQ={nueva:'Nueva',vista:'Vista',descartada:'Descartada',favorita:'Favorita',cv_generado:'CV generado',enviada:'Enviada'};
+const J=(u,o)=>fetch(u,o).then(r=>r.json());
+async function cargar(){
+  const q=new URLSearchParams({maximo:2000,marca:$('f-marca').value,busqueda_id:$('f-bus').value,minimo:$('f-min').value||0,q:$('f-q').value.trim()});
+  OFS=(await J('/api/ofertas?'+q)).ofertas;pinta();
+  $('msg').textContent=OFS.length+' ofertas guardadas (ordenadas por puntuación)';
+}
+let HIST=[];
+async function historial(selId){
+  const h=await J('/api/ofertas/busquedas');HIST=h.busquedas;
+  $('f-bus').innerHTML='<option value="0">Todas</option>'+HIST.map(b=>`<option value="${b.id}">${esc(b.fecha.slice(0,16))} · ${esc(b.palabras)} @ ${esc(b.ubicacion)}</option>`).join('');
+  if(selId)$('f-bus').value=selId;
+  $('hist').innerHTML=HIST.length?'<b>Búsquedas anteriores:</b><br>'+HIST.slice(0,12).map(b=>`<a data-rep="${b.id}" title="Repetir esta búsqueda">↻ ${esc(b.palabras)} @ ${esc(b.ubicacion)}</a><a data-fil="${b.id}" style="color:#555" title="Filtrar por ella">(${b.guardadas} ofertas, ${b.nuevas} nuevas, ${esc(b.fecha.slice(0,10))}) filtrar</a>`).join('<br>'):'';
+  return h.ultima;
+}
+['f-marca','f-bus','f-min'].forEach(i=>$(i).onchange=cargar);
+$('f-q').oninput=()=>{clearTimeout(window._t);window._t=setTimeout(cargar,300)};
+$('hist').onclick=(ev)=>{const a=ev.target.closest('a');if(!a)return;
+  if(a.dataset.fil){$('f-bus').value=a.dataset.fil;cargar();return}
+  const b=HIST.find(x=>x.id==a.dataset.rep);if(b){$('kw').value=b.palabras;$('ubic').value=b.ubicacion;$('b-buscar').click()}};
+(async()=>{try{const u=await historial();if(u){$('kw').value=u.palabras;$('ubic').value=u.ubicacion}await cargar()}catch(e){$('msg').textContent='Error al cargar: '+e.message}})();
+function clase(p){return p==null?'':p>=70?'alta':p>=50?'media':'baja'}
+function pinta(){
+  OFS.sort((a,b)=>(b.puntuacion??-1)-(a.puntuacion??-1));
+  $('lista').innerHTML=OFS.map(o=>`<div class="ofr ${o.marca}" id="o-${o.id}">
+    <h3><span class="pts ${clase(o.puntuacion)}">${o.puntuacion??'?'}</span>${esc(o.titulo)}</h3>
+    <div class="meta">${esc(o.empresa)} · ${esc(o.ubicacion||'—')} · ${esc(o.fuente)}${o.estado?` · <b>${esc(o.estado)}</b>`:''}<span class="chip ${o.marca}">${esc(ETQ[o.marca]||o.marca)}</span></div>
+    <div>${o.motivo?esc(o.motivo):'<i>Sin puntuar</i>'}</div>
+    <div class="acc">
+      <a href="${esc(o.url)}" target="_blank" rel="noopener" data-a="vista" data-id="${o.id}">Ver oferta</a>
+      <button class="secundario" data-a="m" data-m="${o.marca==='favorita'?'vista':'favorita'}" data-id="${o.id}">${o.marca==='favorita'?'Quitar favorita':'Favorita'}</button>
+      <button class="secundario" data-a="m" data-m="${o.marca==='descartada'?'vista':'descartada'}" data-id="${o.id}">${o.marca==='descartada'?'Restaurar':'Descartar'}</button>
+      <button class="secundario" data-a="gen" data-id="${o.id}">Generar CV adaptado + carta</button>
+      ${o.ref?`<a href="/api/pdf/${o.ref}?tipo=cv" target="_blank">CV PDF</a><a href="/api/pdf/${o.ref}?tipo=carta" target="_blank">Carta PDF</a>
+      <button class="secundario" data-a="env" data-id="${o.id}" ${o.estado==='enviada'?'disabled':''}>Marcar como enviada</button>`:''}
+      <span class="nota" id="s-${o.id}"></span>
+    </div></div>`).join('')||'<p class="nota">Sin resultados.</p>';
+}
+async function job(tid,cb){
+  for(;;){await new Promise(r=>setTimeout(r,2000));
+    const t=await (await fetch('/api/ofertas/trabajo/'+tid)).json();
+    cb(t.paso||'');
+    if(t.estado==='listo')return t.resultado; if(t.estado==='error')throw new Error(t.error);}
+}
+$('b-buscar').onclick=async()=>{
+  $('msg').textContent='Buscando…';
+  try{const r=await (await fetch('/api/ofertas/buscar',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({palabras:$('kw').value.split(',').map(s=>s.trim()).filter(Boolean),ubicacion:$('ubic').value})})).json();
+    await historial(r.busqueda_id);$('f-marca').value='todas';await cargar();
+    $('msg').textContent=`${r.encontradas} ofertas encontradas (${r.nuevas} nuevas, el resto ya estaban guardadas)`+(r.fallos.length?` · fallos: ${r.fallos.join(' | ')}`:'');
+    $('enl').innerHTML='Buscar a mano: '+Object.entries(r.enlaces).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener">${k}</a>`).join('');
+  }catch(e){$('msg').textContent='Error: '+e.message}
+};
+$('b-todas').onclick=()=>{$('f-bus').value=0;$('f-marca').value='';$('f-min').value=0;$('f-q').value='';cargar()};
+$('b-puntuar').onclick=async()=>{
+  try{const ids=OFS.filter(o=>o.puntuacion==null).map(o=>o.id).slice(0,15);
+    const {id}=await (await fetch('/api/ofertas/puntuar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids,maximo:15})})).json();
+    const r=await job(id,p=>$('msg').textContent=p);
+    r.forEach(n=>{const i=OFS.findIndex(o=>o.id===n.id);if(i>=0)OFS[i]=n});pinta();$('msg').textContent='Puntuadas '+r.length;
+  }catch(e){$('msg').textContent='Error: '+e.message}
+};
+$('lista').onclick=async(ev)=>{
+  const b=ev.target.closest('button');
+  if(!b){const a=ev.target.closest('a[data-a=vista]');if(a){const o=OFS.find(x=>x.id===a.dataset.id);
+    if(o&&o.marca==='nueva')fetch(`/api/ofertas/${o.id}/marca`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({marca:'vista'})}).then(r=>r.json()).then(n=>{o.marca=n.marca;pinta()})}return}
+  const id=b.dataset.id,s=$('s-'+id);
+  try{
+    if(b.dataset.a==='m'){const r=await fetch(`/api/ofertas/${id}/marca`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({marca:b.dataset.m})});
+      if(!r.ok)throw new Error((await r.json()).detail);await cargar();return}
+    if(b.dataset.a==='gen'){b.disabled=true;
+      const {id:tid}=await (await fetch(`/api/ofertas/${id}/generar`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+      await job(tid,p=>s.textContent=p);
+      await cargar();
+    }else{
+      const r=await fetch(`/api/ofertas/${id}/enviada`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      if(!r.ok)throw new Error((await r.json()).detail);
+      await cargar();
+    }
+  }catch(e){s.textContent='Error: '+e.message;b.disabled=false}
+};
+</script>
+</body>
+</html>

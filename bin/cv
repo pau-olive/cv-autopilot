@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Punto de entrada de cv-autopilot. Usa el venv del proyecto si existe.
+set -euo pipefail
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="$RAIZ${PYTHONPATH:+:$PYTHONPATH}"
+PY="$RAIZ/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3)"
+exec "$PY" -m cv_autopilot.cli "$@"

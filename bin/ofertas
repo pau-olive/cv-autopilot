@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""ofertas: buscar | puntuar | listar | generar-cv | enviada   (para scripts y la terminal)
+Nunca envía nada: 'enviada' solo REGISTRA que la candidatura se mandó a mano."""
+import argparse, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cv_autopilot import ofertas as of
+from cv_autopilot.config import WEB_URL
+
+
+def linea(o):
+    p = "?" if o["puntuacion"] is None else o["puntuacion"]
+    return (f"{o['id']}  [{p:>3}] {o['titulo'][:55]} - {o['empresa'][:25]} ({o['ubicacion'][:25] or '-'}, {o['fuente']})"
+            + (f"\n          {o['motivo']}" if o.get("motivo") else "") + f"\n          {o['url']}"
+            + (f"\n          CV: {o['ref']} (candidatura #{o['cand_id']}, {o['estado']})" if o.get("ref") else ""))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__); s = p.add_subparsers(dest="c", required=True)
+    b = s.add_parser("buscar"); b.add_argument("palabras", nargs="*"); b.add_argument("-u", "--ubicacion", default=of.UBIC_DEFECTO)
+    b.add_argument("-n", "--max", type=int, default=10); b.add_argument("--puntuar", action="store_true", help="puntúa lo encontrado")
+    q = s.add_parser("puntuar"); q.add_argument("ids", nargs="*"); q.add_argument("--max", type=int, default=15); q.add_argument("--todas", action="store_true")
+    l = s.add_parser("listar"); l.add_argument("--min", type=int, default=0); l.add_argument("-n", "--max", type=int, default=15)
+    g = s.add_parser("generar-cv"); g.add_argument("id"); g.add_argument("--plantilla", default="canva")
+    e = s.add_parser("enviada"); e.add_argument("id"); e.add_argument("--nota", default="")
+    a = p.parse_args()
+    pr = lambda m: print("  ·", m, file=sys.stderr)
+    if a.c == "buscar":
+        r = of.buscar(a.palabras or None, a.ubicacion, maximo=max(a.max, 20) if a.puntuar else a.max)
+        print(f"{r['encontradas']} ofertas ({r['nuevas']} nuevas). Fallos: {r['fallos'] or 'ninguno'}")
+        if a.puntuar:
+            of.puntuar(r["ids"], maximo=a.max, progreso=pr)
+        fs = [of.ficha(i) for i in r["ids"]]
+        fs.sort(key=lambda o: -(o["puntuacion"] if o["puntuacion"] is not None else -1))
+        for o in fs[:a.max]:
+            print(linea(o))
+        print("A mano:", "  ".join(f"{k}: {v}" for k, v in r["enlaces"].items()))
+    elif a.c == "puntuar":
+        for o in of.puntuar(a.ids or None, a.max, a.todas, progreso=pr):
+            print(linea(o))
+    elif a.c == "listar":
+        for o in of.listar(a.min, a.max):
+            print(linea(o))
+    elif a.c == "generar-cv":
+        r = of.generar(a.id, a.plantilla, pr)
+        print(json.dumps({k: r[k] for k in ("ref", "cand_id", "titular", "notas_para_candidato")}, ensure_ascii=False, indent=1))
+        print("PDF CV:   ", r["ficheros"].get("cv_pdf")); print("PDF carta:", r["ficheros"].get("carta_pdf"))
+        print(f"Web:       {WEB_URL}/ofertas")
+    elif a.c == "enviada":
+        print(of.marcar_enviada(a.id, a.nota))
+
+main()

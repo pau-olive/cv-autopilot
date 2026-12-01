@@ -1,0 +1,20 @@
+# Entorno
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Datos personales y generados (el CV real, candidaturas, PDFs, bases de datos)
+data/
+*.db
+*.sqlite
+*.log
+*.pdf
+*.bak*
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store

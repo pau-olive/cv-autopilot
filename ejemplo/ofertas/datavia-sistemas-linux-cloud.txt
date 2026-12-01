@@ -1,0 +1,26 @@
+Técnico/a de Sistemas Linux y Cloud
+Empresa: Datavía Sistemas
+Ubicación: Madrid (híbrido, 3 días en oficina)
+Contrato: Indefinido
+
+En Datavía Sistemas gestionamos la infraestructura de más de cien clientes y buscamos
+una persona que se sume al equipo de sistemas para administrar servidores y desplegar
+servicios en la nube.
+
+Funciones:
+- Administración de servidores Linux (Ubuntu y Debian) y Windows Server.
+- Despliegue de aplicaciones con Docker en AWS.
+- Automatización de tareas con Python o Bash.
+- Monitorización de servicios y gestión de alertas.
+
+Requisitos:
+- Experiencia administrando servidores Linux.
+- Conocimientos de Docker y AWS.
+- Scripting en Python o Bash.
+
+Se valorará:
+- Terraform y Kubernetes.
+- Monitorización con Grafana o Prometheus.
+- Inglés técnico.
+
+Ofrecemos contrato indefinido, horario flexible, formación y certificaciones pagadas.

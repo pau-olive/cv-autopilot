@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="{{ idioma|default('es') }}">
+<head>
+<meta charset="utf-8">
+<title>{{ p.nombre }} — CV</title>
+<style>{{ css }}</style>
+<style>
+  .cuerpo { max-width: 100%; }
+  .seccion-linea { display: flex; flex-wrap: wrap; gap: 5px; }
+</style>
+</head>
+<body>
+<div class="cabecera">
+  <h1>{{ p.nombre }}</h1>
+  <div class="titular">{{ cv.titular or p.titular }}</div>
+  <div class="contacto">
+{%- set campos = [] %}
+{%- if p.email %}{% set _ = campos.append(p.email) %}{% endif %}
+{%- if p.telefono %}{% set _ = campos.append(p.telefono) %}{% endif %}
+{%- if p.ubicacion %}{% set _ = campos.append(p.ubicacion) %}{% endif %}
+{%- if p.web %}{% set _ = campos.append(p.web) %}{% endif %}
+{%- if p.github %}{% set _ = campos.append('github.com/' ~ p.github|replace('https://github.com/','')) %}{% endif %}
+{%- if p.linkedin %}{% set _ = campos.append('LinkedIn: ' ~ p.linkedin|linkedin_texto) %}{% endif %}
+    {% for campo in campos %}<span>{% if p.linkedin and campo == 'LinkedIn: ' ~ p.linkedin|linkedin_texto %}<a href="{{ p.linkedin|linkedin_url }}">{{ campo }}</a>{% else %}{{ campo }}{% endif %}</span>{% if not loop.last %}<span class="sep"> · </span>{% endif %}{% endfor %}
+  </div>
+</div>
+
+<div class="cuerpo">
+{% if cv.perfil %}
+  <h2>{{ t.perfil }}</h2>
+  <p>{{ cv.perfil }}</p>
+{% endif %}
+
+{% if cv.experiencia %}
+  <h2>{{ t.experiencia }}</h2>
+  {% for e in cv.experiencia %}
+  <div class="item">
+    <div class="item-cab">
+      <h3>{{ e.puesto }}</h3>
+      <span class="fechas">{{ e.fechas_texto }}</span>
+    </div>
+    <div class="empresa">{{ e.empresa }}{% if e.ubicacion %} — {{ e.ubicacion }}{% endif %}</div>
+    <ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+  </div>
+  {% endfor %}
+{% endif %}
+
+{% if cv.habilidades %}
+  <h2>{{ t.habilidades }}</h2>
+  {% if cv.habilidades is mapping %}
+    {% for grupo, lista in cv.habilidades.items() %}{% if lista %}
+    <div class="chips-grupo">
+      <span class="chips-etiqueta">{{ t.grupos.get(grupo, grupo|capitalize) }}</span>
+      <div class="chips">
+        {% for h in lista %}<span class="chip">{{ h.nombre if h.nombre is defined else h }}</span>{% endfor %}
+      </div>
+    </div>{% endif %}{% endfor %}
+  {% else %}
+  <div class="chips">
+    {% for h in cv.habilidades %}<span class="chip">{{ h.nombre if h.nombre is defined else h }}</span>{% endfor %}
+  </div>
+  {% endif %}
+{% endif %}
+
+{% if cv.formacion %}
+  <h2>{{ t.formacion }}</h2>
+  {% for f in cv.formacion %}
+  <div class="item">
+    <div class="item-cab">
+      <h3>{{ f.titulo }}</h3>
+      <span class="fechas">{{ f.fechas_texto }}</span>
+    </div>
+    <div class="empresa">{{ f.centro }}</div>
+    {% if f.detalles %}<p>{{ f.detalles }}</p>{% endif %}
+  </div>
+  {% endfor %}
+{% endif %}
+
+{% if cv.certificaciones %}
+  <h2>{{ t.certificaciones }}</h2>
+  {% for c in cv.certificaciones %}
+  <div class="item" style="margin-bottom:5px">
+    <div class="item-cab">
+      <h3 style="font-size:9.6pt">{{ c.nombre if c.nombre is defined else c }}</h3>
+      <span class="fechas">{{ c.fecha if c.fecha is defined else '' }}</span>
+    </div>
+    {% if c.emisor is defined and c.emisor %}<div class="empresa">{{ c.emisor }}</div>{% endif %}
+  </div>
+  {% endfor %}
+{% endif %}
+
+{% if cv.idiomas %}
+  <h2>{{ t.idiomas }}</h2>
+  <div class="chips">
+    {% for i in cv.idiomas %}<span class="chip">{{ i.idioma }}{% if i.nivel %} — {{ i.nivel }}{% endif %}</span>{% endfor %}
+  </div>
+{% endif %}
+
+{% if cv.proyectos %}
+  <h2>{{ t.proyectos }}</h2>
+  {% for pr in cv.proyectos %}
+  <div class="item">
+    <h3>{{ pr.nombre }}{% if pr.url %} — <span style="font-weight:normal;font-size:8.6pt">{{ pr.url }}</span>{% endif %}</h3>
+    <p>{{ pr.descripcion }}</p>
+  </div>
+  {% endfor %}
+{% endif %}
+</div>
+</body>
+</html>

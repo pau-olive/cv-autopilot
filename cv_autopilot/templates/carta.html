@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="{{ idioma|default('es') }}">
+<head>
+<meta charset="utf-8">
+<title>{{ p.nombre }} — {{ t.carta }}</title>
+<style>{{ css }}</style>
+<style>
+  body { font-size: 10.4pt; line-height: 1.55; }
+  .remite { text-align: right; font-size: 9pt; color: var(--suave); margin-bottom: 18px; }
+  .destino { margin-bottom: 16px; font-size: 9.4pt; }
+  .parrafo { margin-bottom: 10px; text-align: justify; }
+  .firma { margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="cabecera" style="border-bottom:1.4px solid var(--acento)">
+  <h1 style="font-size:17pt">{{ p.nombre }}</h1>
+  <div class="titular">{{ cv.titular or p.titular }}</div>
+</div>
+
+<div class="remite">
+  {% if p.email %}{{ p.email }}<br>{% endif %}
+  {% if p.telefono %}{{ p.telefono }}<br>{% endif %}
+  {% if p.ubicacion %}{{ p.ubicacion }}<br>{% endif %}
+  {% if p.linkedin %}<a href="{{ p.linkedin|linkedin_url }}">{{ p.linkedin|linkedin_texto }}</a><br>{% endif %}
+  {{ fecha }}
+</div>
+
+<div class="destino">
+  {% if oferta.empresa %}<strong>{{ oferta.empresa }}</strong><br>{% endif %}
+  {% if oferta.puesto %}{{ t.ref }}: {{ oferta.puesto }}{% endif %}
+</div>
+
+<p><strong>{{ carta.saludo or t.saludo }}</strong></p>
+{% for par in cuerpo_parrafos %}<div class="parrafo">{{ par }}</div>{% endfor %}
+<div class="firma">
+  {{ carta.despedida or t.despedida }}<br><br>
+  <strong>{{ p.nombre }}</strong>
+</div>
+</body>
+</html>

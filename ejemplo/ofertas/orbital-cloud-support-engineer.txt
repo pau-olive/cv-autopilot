@@ -1,0 +1,23 @@
+Cloud Support Engineer
+Company: Orbital Cloud Labs
+Location: Remote (Europe)
+Contract: Full-time, permanent
+
+Orbital Cloud Labs helps small companies run their workloads in the cloud. We are looking
+for a Cloud Support Engineer who enjoys solving problems and talking with customers.
+
+What you will do:
+- Troubleshoot Linux servers and Docker containers for our customers.
+- Help customers with networking and access issues in AWS and Azure.
+- Automate repetitive support tasks with Python.
+
+Requirements:
+- 2+ years of experience in systems administration or IT support.
+- Good knowledge of Linux and AWS.
+- Good written and spoken English.
+
+Nice to have:
+- Kubernetes or Terraform.
+- ITIL or ticketing tools such as Jira.
+
+We offer a fully remote position, a learning budget and flexible hours.
