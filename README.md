@@ -24,7 +24,7 @@ Funciona nada más clonar en **modo demo**: sin claves ni red, con un CV fictici
 
 Web: pegar la oferta, ver los huecos frente al CV y revisar lo que va a salir.
 
-![Adaptar el CV a una oferta](docs/screenshots/web-adaptar.png)
+![Adaptar el CV a una oferta](docs/screenshots/01-web-adaptar.png)
 
 ![Editor antes de descargar](docs/screenshots/web-editar.png)
 
@@ -36,7 +36,7 @@ PDF generados con el CV ficticio de ejemplo:
 
 | Plantilla `canva` | Página 2 (certificaciones) | `dos-columnas` |
 |---|---|---|
-| ![CV canva](docs/screenshots/cv-canva.png) | ![Certificaciones](docs/screenshots/cv-canva-certificaciones.png) | ![CV dos columnas](docs/screenshots/cv-dos-columnas.png) |
+| ![CV canva](docs/screenshots/02-cv-canva.png) | ![Certificaciones](docs/screenshots/cv-canva-certificaciones.png) | ![CV dos columnas](docs/screenshots/cv-dos-columnas.png) |
 
 | `clasico` en inglés | Carta en inglés | API (OpenAPI) |
 |---|---|---|

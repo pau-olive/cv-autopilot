@@ -310,7 +310,7 @@ def caja_habilidades(cv: dict, base: dict | None = None) -> dict:
                 # 27/10 (ATS): con 'space-between' o 'center' las viñetas
                 # quedaban sueltas por el lateral y pdftotext/los ATS las
                 # leían intercaladas con FORMACIÓN ("CFGS … / Infraestructura
-                # cloud / LA SALLE GRACIA"). Medido: con el hueco entre
+                # cloud / INSTITUTO ..."). Medido: con el hueco entre
                 # viñetas <= 1.0 cuerpos la lista se lee de un tirón, justo
                 # tras "HABILIDADES". Por eso va arriba y con el hueco topado.
                 caja.update(reparto="flex-start",
